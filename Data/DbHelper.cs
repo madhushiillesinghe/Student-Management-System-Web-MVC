@@ -126,5 +126,135 @@ namespace WebApplication_MVC.Data
             }
             return list;
         }
+        // ---- Exam methods ----
+
+        // Get all exams with student names
+        public List<Exam> GetExams()
+        {
+            var list = new List<Exam>();
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = @"SELECT e.*, s.Name AS StudentName 
+                     FROM Exams e 
+                     INNER JOIN Students s ON e.StudentId = s.Id";
+            using var cmd = new MySqlCommand(query, con);
+            using var dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                list.Add(new Exam
+                {
+                    Id = Convert.ToInt32(dr["Id"]),
+                    StudentId = Convert.ToInt32(dr["StudentId"]),
+                    Subject = dr["Subject"].ToString(),
+                    Score = Convert.ToInt32(dr["Score"]),
+                    Date = Convert.ToDateTime(dr["Date"]),
+                    StudentName = dr["StudentName"].ToString()
+                });
+            }
+            return list;
+        }
+
+        // Get exam by Id
+        public Exam GetExamById(int id)
+        {
+            var exam = new Exam();
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = @"SELECT e.*, s.Name AS StudentName 
+                     FROM Exams e 
+                     INNER JOIN Students s ON e.StudentId = s.Id 
+                     WHERE e.Id = @Id";
+            using var cmd = new MySqlCommand(query, con);
+            cmd.Parameters.AddWithValue("@Id", id);
+            using var dr = cmd.ExecuteReader();
+            if (dr.Read())
+            {
+                exam.Id = Convert.ToInt32(dr["Id"]);
+                exam.StudentId = Convert.ToInt32(dr["StudentId"]);
+                exam.Subject = dr["Subject"].ToString();
+                exam.Score = Convert.ToInt32(dr["Score"]);
+                exam.Date = Convert.ToDateTime(dr["Date"]);
+                exam.StudentName = dr["StudentName"].ToString();
+            }
+            return exam;
+        }
+
+        // Insert exam
+        public void InsertExam(Exam exam)
+        {
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = @"INSERT INTO Exams (StudentId, Subject, Score, Date) 
+                     VALUES (@StudentId, @Subject, @Score, @Date)";
+            using var cmd = new MySqlCommand(query, con);
+            cmd.Parameters.AddWithValue("@StudentId", exam.StudentId);
+            cmd.Parameters.AddWithValue("@Subject", exam.Subject);
+            cmd.Parameters.AddWithValue("@Score", exam.Score);
+            cmd.Parameters.AddWithValue("@Date", exam.Date);
+            cmd.ExecuteNonQuery();
+        }
+
+        // Update exam
+        public void UpdateExam(Exam exam)
+        {
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = @"UPDATE Exams 
+                     SET StudentId = @StudentId, Subject = @Subject, 
+                         Score = @Score, Date = @Date 
+                     WHERE Id = @Id";
+            using var cmd = new MySqlCommand(query, con);
+            cmd.Parameters.AddWithValue("@Id", exam.Id);
+            cmd.Parameters.AddWithValue("@StudentId", exam.StudentId);
+            cmd.Parameters.AddWithValue("@Subject", exam.Subject);
+            cmd.Parameters.AddWithValue("@Score", exam.Score);
+            cmd.Parameters.AddWithValue("@Date", exam.Date);
+            cmd.ExecuteNonQuery();
+        }
+
+        // Delete exam
+        public void DeleteExam(int id)
+        {
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = "DELETE FROM Exams WHERE Id = @Id";
+            using var cmd = new MySqlCommand(query, con);
+            cmd.Parameters.AddWithValue("@Id", id);
+            cmd.ExecuteNonQuery();
+        }
+
+        // Get exams for a specific student (optional)
+        public List<Exam> GetExamsByStudent(int studentId)
+        {
+            var list = new List<Exam>();
+            using var con = new MySqlConnection(_connectionString);
+            con.Open();
+            string query = @"SELECT e.*, s.Name AS StudentName 
+                     FROM Exams e 
+                     INNER JOIN Students s ON e.StudentId = s.Id 
+                     WHERE e.StudentId = @StudentId";
+            using var cmd = new MySqlCommand(query, con);
+            cmd.Parameters.AddWithValue("@StudentId", studentId);
+            using var dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                list.Add(new Exam
+                {
+                    Id = Convert.ToInt32(dr["Id"]),
+                    StudentId = Convert.ToInt32(dr["StudentId"]),
+                    Subject = dr["Subject"].ToString(),
+                    Score = Convert.ToInt32(dr["Score"]),
+                    Date = Convert.ToDateTime(dr["Date"]),
+                    StudentName = dr["StudentName"].ToString()
+                });
+            }
+            return list;
+        }
+
+        // Get all students for dropdown (in Create/Edit)
+        public List<Student> GetAllStudents()
+        {
+            return GetStudents(); // reuse existing method
+        }
     }
 }

@@ -1,25 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
-using WebApplication_MVC.Models;
+using WebApplication_MVC.Data;
 
 namespace WebApplication_MVC.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly DbHelper _db;
+
+        public HomeController(DbHelper db)
+        {
+            _db = db;
+        }
+
         public IActionResult Index()
         {
-            return View();
-        }
+            // Dashboard statistics
+            var students = _db.GetStudents();
+            var exams = _db.GetExams();
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+            ViewBag.TotalStudents = students.Count;
+            ViewBag.TotalExams = exams.Count;
+            ViewBag.AverageScore = exams.Any() ? exams.Average(e => e.Score) : 0;
+            ViewBag.RecentStudents = students.OrderByDescending(s => s.Id).Take(5).ToList();
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View();
         }
     }
 }
